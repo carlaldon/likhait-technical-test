@@ -2,11 +2,16 @@
  * Form component for adding/editing expenses
  */
 
-import React from "react";
+import React, { useState, useEffect } from "react";
 import { ExpenseFormData } from "../types";
-import { EXPENSE_CATEGORIES } from "../constants/categories";
+//import { EXPENSE_CATEGORIES } from "../constants/categories";
 import { TextField, SelectBox, Button } from "../vibes";
 import { useExpenseForm } from "../hooks/useExpenseForm";
+import { fetchCategories } from "../services/api";
+
+
+
+
 
 interface ExpenseFormProps {
   initialData?: Partial<ExpenseFormData>;
@@ -26,6 +31,19 @@ export function ExpenseForm({
       initialData,
       onSubmit,
     });
+    
+    const [categoryOptions, setCategoryOptions] = useState<
+      { value: string; label: string }[]
+    >([]);
+
+    
+    useEffect(() => {
+      fetchCategories().then((categories) => {
+        setCategoryOptions(
+          categories.map((c) => ({ value: c.name, label: c.name }))
+        );
+      });
+    }, []);
 
   const formStyle: React.CSSProperties = {
     display: "flex",
@@ -38,11 +56,12 @@ export function ExpenseForm({
     gap: "0.5rem",
     marginTop: "0.5rem",
   };
-
+  /*
   const categoryOptions = EXPENSE_CATEGORIES.map((category) => ({
     value: category,
     label: category,
   }));
+  */
 
   return (
     <form onSubmit={handleSubmit} style={formStyle}>
@@ -57,7 +76,6 @@ export function ExpenseForm({
         fullWidth
         required
       />
-
       <TextField
         label="Description"
         type="text"
@@ -68,7 +86,6 @@ export function ExpenseForm({
         fullWidth
         required
       />
-
       <SelectBox
         label="Category"
         options={categoryOptions}
@@ -78,33 +95,22 @@ export function ExpenseForm({
         fullWidth
         required
       />
-
       <TextField
         label="Date"
         type="date"
         value={formData.date}
         onChange={(e) => handleChange("date", e.target.value)}
         error={errors.date}
+        max={new Date().toISOString().split("T")[0]}
         fullWidth
         required
       />
-
       <div style={buttonGroupStyle}>
-        <Button
-          type="submit"
-          variant="primary"
-          disabled={isSubmitting}
-          fullWidth
-        >
+        <Button type="submit" variant="primary" disabled={isSubmitting} fullWidth>
           {isSubmitting ? "Submitting..." : submitLabel}
         </Button>
         {onCancel && (
-          <Button
-            type="button"
-            variant="secondary"
-            onClick={onCancel}
-            disabled={isSubmitting}
-          >
+          <Button type="button" variant="secondary" onClick={onCancel} disabled={isSubmitting}>
             Cancel
           </Button>
         )}
