@@ -8,7 +8,6 @@ RSpec.describe "Api::Categories", type: :request do
 
     it "returns all categories" do
       get "/api/categories"
-
       expect(response).to have_http_status(:success)
       json = JSON.parse(response.body)
       expect(json.length).to eq(3)
@@ -17,9 +16,27 @@ RSpec.describe "Api::Categories", type: :request do
 
     it "returns categories in alphabetical order" do
       get "/api/categories"
-
       json = JSON.parse(response.body)
-      expect(json.map { |c| c["name"] }).to eq([ "Food", "Supplies", "Transport" ])
+      expect(json.map { |c| c["name"] }).to eq(["Food", "Supplies", "Transport"])
+    end
+  end
+
+  describe "POST /api/categories" do
+    it "creates a category" do
+      post "/api/categories", params: { category: { name: "Travel" } }, as: :json
+      expect(response).to have_http_status(:created)
+      expect(JSON.parse(response.body)["name"]).to eq("Travel")
+    end
+
+    it "rejects duplicate category names" do
+      Category.create!(name: "Food")
+      post "/api/categories", params: { category: { name: "Food" } }, as: :json
+      expect(response).to have_http_status(:unprocessable_entity)
+    end
+
+    it "rejects blank name" do
+      post "/api/categories", params: { category: { name: "" } }, as: :json
+      expect(response).to have_http_status(:unprocessable_entity)
     end
   end
 end
