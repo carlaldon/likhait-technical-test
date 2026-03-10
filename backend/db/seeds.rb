@@ -1,3 +1,9 @@
+# Only seed if database is empty
+if Category.count > 0
+  puts "Database already seeded, skipping..."
+  return
+end
+
 # Clear existing data
 puts "Clearing existing data..."
 Expense.destroy_all
